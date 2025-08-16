@@ -15,7 +15,8 @@ const (
 	ErrCodeEmailAlreadyExists ErrorCode = "EMAIL_ALREADY_EXISTS"
 	ErrCodeInvalidCredentials ErrorCode = "INVALID_CREDENTIALS"
 	ErrCodeDatabaseError      ErrorCode = "DATABASE_ERROR"
-	ErrCodeAlreadyClocked     ErrorCode = "ALREADY_CLOCKED"
+	ErrCodeAlreadyClockedOut  ErrorCode = "ALREADY_CLOCKED_OUT"
+	ErrCodeAlreadyClockedIn   ErrorCode = "ALREADY_CLOCKED_IN"
 	ErrCodeNoClockIn          ErrorCode = "NO_CLOCK_IN"
 )
 

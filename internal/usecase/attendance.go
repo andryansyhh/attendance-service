@@ -6,6 +6,7 @@ import (
 	"attendance-service/internal/repository"
 	"attendance-service/utils"
 	"context"
+	"fmt"
 	"time"
 )
 
@@ -44,16 +45,27 @@ func (u *attendanceUsecase) RecordAttendance(ctx context.Context, employeeID int
 	}
 
 	// Check for existing attendance today
+	// ambil attendance hari ini
 	existing, err := u.attendanceRepo.FindByEmployeeAndDate(ctx, employeeID, time.Now())
 	if err != nil {
 		return nil, utils.NewAppError(utils.ErrCodeDatabaseError, err)
 	}
 
-	if req.Type == "CLOCK_IN" && existing != nil {
-		return nil, utils.NewAppError(utils.ErrCodeNoClockIn, nil)
-	}
-	if req.Type == "CLOCK_OUT" && (existing == nil || existing.ClockOut != nil) {
-		return nil, utils.NewAppError("NO_CLOCK_IN", nil)
+	switch req.Type {
+	case "CLOCK_IN":
+		if existing != nil {
+			return nil, utils.NewAppError(utils.ErrCodeAlreadyClockedIn, fmt.Errorf("employee already clocked in today"))
+		}
+	case "CLOCK_OUT":
+		if existing == nil {
+			return nil, utils.NewAppError(utils.ErrCodeNoClockIn, fmt.Errorf("employee has not clocked in today"))
+		}
+		if existing.ClockOut != nil {
+			return nil, utils.NewAppError(utils.ErrCodeAlreadyClockedOut, fmt.Errorf("employee already clocked out today"))
+		}
+
+	default:
+		return nil, utils.NewAppError(utils.ErrCodeInvalidPayload, fmt.Errorf("invalid attendance type: %s", req.Type))
 	}
 
 	// Build model base on type
